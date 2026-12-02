@@ -32,3 +32,14 @@ resource "aws_s3_bucket_versioning" "tfstate" {
     status = "Enabled"
   }
 }
+
+# Kunci bucket dari akses publik — file state bisa berisi data sensitif
+# Ditulis eksplisit walau AWS sudah default, supaya drift dari console terdeteksi di plan
+resource "aws_s3_bucket_public_access_block" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id # referensi lagi → dibuat setelah bucket
+
+  block_public_acls       = true # tolak ACL publik baru
+  ignore_public_acls      = true # abaikan ACL publik yang sudah ada
+  block_public_policy     = true # tolak bucket policy yang membuka akses publik
+  restrict_public_buckets = true # batasi akses publik lewat policy yang sudah ada
+}
