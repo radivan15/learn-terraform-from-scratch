@@ -39,7 +39,7 @@ Current state (Stage 3 done) — each environment is its own root config with it
 
 ```
 learn-terraform-from-scratch/
-├── bootstrap/          # AWS Budgets alert — own state, not destroyed with the VPC
+├── bootstrap/          # S3 bucket for remote state — own local state, not destroyed with the VPC
 │   └── main.tf
 ├── environments/
 │   ├── dev/            # 10.0.0.0/16 — own state, values in terraform.tfvars

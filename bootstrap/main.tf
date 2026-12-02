@@ -16,24 +16,19 @@ provider "aws" {
   region = "ap-southeast-1"
 }
 
-# Email penerima alert, diisi lewat env var TF_VAR_alert_email (bukan hardcode)
-variable "alert_email" {
-  type = string
+
+# Bucket penyimpan state semua environment (dev, prod)
+# Nama bucket S3 harus unik global, jadi ganti suffix dengan milikmu sendiri
+resource "aws_s3_bucket" "tfstate" {
+  bucket = "untuk-belajar-terraform-radivan-bucket"
 }
 
-# Budget bulanan: kirim email kalau biaya aktual menembus 80% dari limit
-resource "aws_budgets_budget" "monthly" {
-  name         = "monthly-cost"
-  budget_type  = "COST"
-  limit_amount = "10" # string, bukan angka — sesuai skema provider
-  limit_unit   = "USD"
-  time_unit    = "MONTHLY"
+# Simpan setiap versi file state, supaya bisa rollback kalau state rusak
+# Di provider AWS v4+, versioning adalah resource terpisah, bukan argumen di aws_s3_bucket
+resource "aws_s3_bucket_versioning" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id # referensi ke bucket di atas → Terraform tahu urutannya
 
-  notification {
-    comparison_operator        = "GREATER_THAN"
-    threshold                  = 80
-    threshold_type             = "PERCENTAGE"
-    notification_type          = "ACTUAL"
-    subscriber_email_addresses = [var.alert_email]
+  versioning_configuration {
+    status = "Enabled"
   }
 }

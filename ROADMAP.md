@@ -4,7 +4,7 @@
 > Get a single VPC running, then turn it into something reusable
 
 - [x] Stage 1 — AWS Budgets alert, then initial VPC setup
-  - [x] AWS Budgets alert in a separate `bootstrap/` folder with its own state (safety net first)
+  - [x] AWS Budgets alert in a separate `bootstrap/` folder with its own state (safety net first) — moved out of Terraform in Stage 4
   - [x] VPC in `vpc/`: provider with `default_tags`, `aws_vpc`, DNS settings
   - [x] Input variables (`region`, `vpc_cidr`)
   - [x] Outputs
@@ -23,6 +23,8 @@
   - [x] Remove the old `vpc/` folder (after `terraform state list` was empty — no orphaned VPC)
   - [x] Apply + destroy dev; prod had no state file and still planned 1 to add (isolation proven)
 - [ ] Stage 4 — Remote state with S3 backend (native locking via `use_lockfile`, no DynamoDB table)
+  - [x] Budget removed from Terraform with `terraform state rm` (budget still exists in AWS — now created manually per account, so `bootstrap/` is infra only)
+  - [x] State bucket + versioning in `bootstrap/` (dependency order inferred from the `aws_s3_bucket.tfstate.id` reference)
 
 ## Phase 2 — Networking
 > Public/private subnets and real routing
@@ -75,6 +77,6 @@
 - Never commit `.tfstate` files, or `*.tfvars` other than `terraform.tfvars` (non-secret values only) — already covered by `.gitignore`
 - Set `required_version = "~> 1.16"` in `terraform {}` — `deprecated` (1.15) and `terraform query` (1.14) fail on older versions
 - Always commit `.terraform.lock.hcl` — pins provider versions and checksums so local and CI stay identical
-- AWS Budgets alert is set up in Stage 1 via `bootstrap/` (separate state from the VPC, so the daily `destroy` of the VPC doesn't remove it) — a forgotten `destroy` should trigger an email, not a surprise bill
+- Create an AWS Budgets alert manually in each AWS account before running anything here (not managed by Terraform) — a forgotten `destroy` should trigger an email, not a surprise bill
 - Always run `terraform plan` before `apply` — never apply blind
 - **Always run `terraform destroy` when done for the day** — NAT Gateway and VPC Endpoints cost money even when idle
