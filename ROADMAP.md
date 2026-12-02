@@ -26,6 +26,8 @@
   - [x] Budget removed from Terraform with `terraform state rm` (budget still exists in AWS — now created manually per account, so `bootstrap/` is infra only)
   - [x] State bucket + versioning in `bootstrap/` (dependency order inferred from the `aws_s3_bucket.tfstate.id` reference)
   - [x] Explicit public access block (all 4 settings `true`, verified with `aws s3api get-public-access-block`)
+  - [x] `backend "s3"` with `use_lockfile` in `environments/dev` — `init -migrate-state` (not `-reconfigure`), same VPC ID, plan → no changes
+  - [x] Lock lifecycle visible via `aws s3api list-object-versions` (each run leaves a `.tflock` version + delete marker because of bucket versioning)
 
 ## Phase 2 — Networking
 > Public/private subnets and real routing

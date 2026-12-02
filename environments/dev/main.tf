@@ -7,6 +7,16 @@ terraform {
       version = "~> 6.0"
     }
   }
+
+  # Simpan state di S3, bukan file lokal — bisa dipakai bersama tim/CI
+  # Nilai di sini harus literal: backend dibaca saat init, sebelum variabel dievaluasi
+  backend "s3" {
+    bucket       = "untuk-belajar-terraform-radivan-bucket"
+    key          = "environments/dev/terraform.tfstate" # path objek di bucket; prod nanti pakai key berbeda
+    region       = "ap-southeast-1"
+    use_lockfile = true # lock native via file .tflock di S3, tanpa DynamoDB
+    encrypt      = true # enkripsi server-side untuk objek state
+  }
 }
 
 provider "aws" {
